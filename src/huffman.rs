@@ -71,6 +71,12 @@ pub enum EncodeError {
     MinHeapError(String)
 }
 
+#[derive(Debug, Default)]
+pub enum SerializationError {
+    #[default]
+    DefaultError
+}
+
 // output a encoding scheme hashmap original_byte |-> encoded_byte
 fn build_lookup_table(node: HuffmanTreeNode<u8>) -> HashMap<u8, Vec<u8>> {
     fn recur(
@@ -119,12 +125,7 @@ pub fn encode(byte_stream: &[u8]) -> Result<(Vec<u8>, HashMap<u8, Vec<u8>>), Enc
     for _ in 0..min_heap.len()-1 {
         let node_1 = min_heap.pop().unwrap();
         let node_2 = min_heap.pop().unwrap();
-
-        let value_1 = node_1.value;
-        let value_2 = node_2.value;
-        let freq_1 = node_1.freq;
-        let freq_2 = node_2.freq;
-        dbg!("trying to merge two nodes below: ", value_1, value_2, freq_1, freq_2);
+        dbg!("trying to merge two nodes below: ", node_1.value, node_2.value, node_1.freq, node_2.freq);
         let node_merged = HuffmanTreeNode::from_child(
             b'`', 
             node_1.freq + node_2.freq,
@@ -147,6 +148,21 @@ pub fn encode(byte_stream: &[u8]) -> Result<(Vec<u8>, HashMap<u8, Vec<u8>>), Enc
   // operator is a copy, for objects without the Copy trait, passing *obj here is prohibited. You
   // have to pass with .clone() function
 
+pub fn serialize(
+    huffman_encoded_result: &[u8], 
+    huffman_encoding_scheme: HashMap<u8, Vec<u8>>
+    ) -> Result<Vec<u8>, EncodeError> 
+{
+    // TODO: implement the metadata format. Aside from the trivial len concatenation, any other
+    // better ways?
+    unimplemented!();
+}
+
+pub fn decode(byte_stream: &[u8]) -> Vec<char> {
+    // TODO: implement, need encoding scheme :(
+    unimplemented!();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,14 +182,8 @@ mod tests {
     fn test_encode() {
         let byte_stream = vec![b'A', b'a', b'a', b'c', b'd', b'c'];
         dbg!("input is ", &byte_stream);
-        match encode(&byte_stream) {
-            Ok((result, encoding_scheme)) => {
-                dbg!("encoded the byte_stream, result: {:?} \n encoding scheme: {:?}", result, encoding_scheme);
-            }
-            Err(err) => {
-                dbg!("error in encoding the byte_stream: {:?}", err);
-            }
-        }
+        unwrap_result(encode(&byte_stream));
+
         let byte_stream = b"AbbaaaccccccArrest";
         dbg!("input is ", &byte_stream);
         unwrap_result(encode(byte_stream));
