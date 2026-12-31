@@ -1,4 +1,5 @@
 mod huffman;
+mod bin_tree;
 
 fn main() {
 

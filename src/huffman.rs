@@ -52,6 +52,24 @@ impl<T> HuffmanTreeNode<T> {
     }
 }
 
+use super::bin_tree;
+
+impl<T> bin_tree::TreeNode for HuffmanTreeNode<T> {
+    type Value = T;
+
+    fn get_left_child<'a>(&'a self) -> Option<&'a HuffmanTreeNode<T>> {
+        self.left_child.as_ref()
+    }
+
+    fn get_right_child<'a>(&'a self) -> Option<&'a HuffmanTreeNode<T>> {
+        self.right_child.as_ref()
+    }
+
+    fn get_value<'a>(&'a self) -> &'a Self::Value {
+        &self.value
+    }
+}
+
 impl<T: Ord> Ord for HuffmanTreeNode<T> {
     fn cmp(&self, other: &Self) -> Ordering {
         self.freq.cmp(&other.freq)
@@ -160,6 +178,8 @@ pub fn serialize(
 
 pub fn decode(byte_stream: &[u8]) -> Vec<char> {
     // TODO: implement, need encoding scheme :(
+    // the part where you get the hash map should be in the decoding part instead for the encoding
+    // part. The hashmap in the encoding part is for debuggin usage
     unimplemented!();
 }
 
